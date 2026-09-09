@@ -368,3 +368,12 @@ dialog.glass { background: #f5f8f3d9; }
   body::before, .site-header, .site-footer, .proof-actions, #download-status { display: none; }
   .pass-ticket { background: white; box-shadow: none; border: 1px solid #aaa; }
 }
+.pass-confetti { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+.pass-confetti span { position: absolute; top: -20px; left: var(--x); width: 7px; height: 11px; background: var(--confetti-color); border-radius: 2px; animation: confetti-fall var(--duration) var(--delay) cubic-bezier(.2,.5,.5,1) both; }
+@keyframes confetti-fall {
+  from { opacity: 0; transform: translate3d(0,-20px,0) rotate(0); }
+  12% { opacity: 1; }
+  85% { opacity: 1; }
+  to { opacity: 0; transform: translate3d(var(--drift),75dvh,0) rotate(var(--spin)); }
+}
+@media (prefers-reduced-motion: reduce) { .pass-confetti { display: none; } }

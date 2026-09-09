@@ -403,6 +403,26 @@
     } else if (retryDialog.open) retryDialog.close();
   }
 
+  function celebratePass() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const confetti = document.createElement("div");
+    confetti.className = "pass-confetti";
+    confetti.setAttribute("aria-hidden", "true");
+    const colors = ["#75507c", "#b081b7", "#d9c5dd", "#c6a16b"];
+    for (let index = 0; index < 32; index++) {
+      const piece = document.createElement("span");
+      piece.style.setProperty("--x", `${Math.random() * 100}%`);
+      piece.style.setProperty("--confetti-color", colors[index % colors.length]);
+      piece.style.setProperty("--duration", `${1500 + Math.random() * 700}ms`);
+      piece.style.setProperty("--delay", `${Math.random() * 180}ms`);
+      piece.style.setProperty("--drift", `${Math.random() * 120 - 60}px`);
+      piece.style.setProperty("--spin", `${Math.random() * 720 - 360}deg`);
+      confetti.append(piece);
+    }
+    document.body.append(confetti);
+    window.setTimeout(() => confetti.remove(), 2500);
+  }
+
   element("quiz-form").addEventListener("change", (event) =>
     safely(() => {
       if (!event.target.matches('input[type="radio"]')) return;
@@ -419,11 +439,13 @@
         announceCard();
         return;
       }
+      const wasActive = state.status === "active";
       state = store.submit();
       render();
       if (state.status === "passed") {
         window.scrollTo({ top: 0, behavior: "instant" });
         element("pass-title").focus({ preventScroll: true });
+        if (wasActive) celebratePass();
       }
     });
   });
