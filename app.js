@@ -30,12 +30,10 @@
   function timestamp(value) {
     return new Intl.DateTimeFormat("zh-TW", {
       timeZone: "Asia/Taipei",
-      year: "numeric",
       month: "2-digit",
       day: "2-digit",
       hour: "2-digit",
       minute: "2-digit",
-      second: "2-digit",
       hour12: false,
     }).format(new Date(value));
   }
@@ -294,8 +292,8 @@
     {
       title: "下一站，海盜船",
       description: "過關後，到學生會攤位出示兌換證明，就能搭海盜船。",
-      icon: "ship",
-      label: "BOARDING PASS",
+      icon: "ticket",
+      label: "登船證",
     },
   ];
   function renderOnboarding() {
@@ -340,8 +338,9 @@
     if (passed) {
       if (retryDialog.open) retryDialog.close();
       element("pass-score").textContent = state.score;
-      element("pass-time").textContent = timestamp(state.completedAt);
       element("pass-code").textContent = state.proofCode;
+      element("pass-time").textContent = timestamp(state.completedAt);
+      element("pass-time").dateTime = state.completedAt;
       return;
     }
     const reviewing = state.questionIds.length === 5;
@@ -523,44 +522,39 @@
       const context = canvas.getContext("2d");
       if (!context)
         throw new Error("此瀏覽器無法產生證明圖片，請直接出示過關畫面。");
-      const background = context.createLinearGradient(0, 0, 1000, 1280);
-      background.addColorStop(0, "#d6ebe7");
-      background.addColorStop(0.6, "#f4f7f4");
-      background.addColorStop(1, "#d9c5dd");
-      context.fillStyle = background;
+      context.fillStyle = "#f7f5f8";
       context.fillRect(0, 0, 1000, 1280);
-      context.fillStyle = "#ffffffaa";
+      context.fillStyle = "#fff";
       context.fillRect(64, 64, 872, 1152);
-      context.fillStyle = "#213c38";
-      context.textAlign = "center";
-      context.font = '26px "Microsoft JhengHei", sans-serif';
-      context.fillText("2026 社團博覽會", 500, 160);
-      context.font = 'bold 60px "Microsoft JhengHei", sans-serif';
-      context.fillText("海盜船兌換證明", 500, 300);
-      context.font = "24px Bahnschrift, sans-serif";
-      context.fillText("BOARDING PASS", 500, 355);
-      context.font = "150px Bahnschrift, sans-serif";
-      context.fillText(`${state.score} / 5`, 500, 570);
-      context.font = '32px "Microsoft JhengHei", sans-serif';
-      context.fillText("挑戰成功", 500, 640);
-      context.fillStyle = "#5d716c";
-      context.font = '26px "Microsoft JhengHei", sans-serif';
-      context.fillText(timestamp(state.completedAt), 500, 770);
-      context.font = "30px Bahnschrift, sans-serif";
-      context.fillText(state.proofCode, 500, 830);
-      context.strokeStyle = "#9db4a6";
+      context.textAlign = "left";
+      const face = '"Microsoft JhengHei", "PingFang TC", sans-serif';
+      const text = (value, x, y, variant = "body") => {
+        const styles = { display: ["800 88px", "#75507c"], heading: ["700 48px", "#302b33"], body: ["400 28px", "#746e78"], action: ["700 28px", "#fff"] };
+        const [font, color] = styles[variant];
+        context.font = `${font} ${face}`;
+        context.fillStyle = color;
+        context.fillText(value, x, y);
+      };
+      text("2026 社團博覽會", 120, 160);
+      text("挑戰成功，", 120, 240, "heading");
+      text("準備登船！", 120, 345, "display");
+      text("登船證", 120, 465, "heading");
+      context.font = '700 48px "SFMono-Regular", Consolas, monospace';
+      context.fillStyle = "#746e78";
+      context.fillText(state.proofCode, 310, 465);
+      text(String(state.score), 120, 655, "display");
+      text("/ 5 題答對！", 200, 655);
+      text(`通關時間：${timestamp(state.completedAt)}`, 120, 825);
+      context.strokeStyle = "#d9d0dd";
       context.setLineDash([8, 8]);
-      context.beginPath();
-      context.moveTo(120, 910);
-      context.lineTo(880, 910);
-      context.stroke();
-      context.fillStyle = "#213c38";
-      context.font = 'bold 34px "Microsoft JhengHei", sans-serif';
-      context.fillText("請至學生會攤位兌換海盜船", 500, 1010);
-      context.font = '24px "Microsoft JhengHei", sans-serif';
-      context.fillText("由現場工作人員核對", 500, 1070);
-      context.font = '22px "Microsoft JhengHei", sans-serif';
-      context.fillText("國立清華大學學生會", 500, 1160);
+      context.beginPath(); context.moveTo(120, 910); context.lineTo(880, 910); context.stroke();
+      context.setLineDash([]);
+      context.fillStyle = "#f7f5f8";
+      for (const x of [64, 936]) {
+        context.beginPath(); context.arc(x, 910, 18, 0, Math.PI * 2); context.fill();
+      }
+      text("在A區入口學生會攤位出示截圖即可登船", 120, 1020);
+      text("國立清華大學學生會", 120, 1160);
       const link = document.createElement("a");
       link.download = `${state.proofCode}.png`;
       link.href = canvas.toDataURL("image/png");
