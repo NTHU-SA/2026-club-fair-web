@@ -341,7 +341,7 @@
       if (retryDialog.open) retryDialog.close();
       element("pass-score").textContent = state.score;
       element("pass-time").textContent = timestamp(state.completedAt);
-      element("pass-code").textContent = state.proofCode;
+      element("pass-code").textContent = Quiz.displayCode(state.proofCode);
       return;
     }
     const reviewing = state.questionIds.length === 5;
@@ -547,7 +547,7 @@
       context.font = '26px "Microsoft JhengHei", sans-serif';
       context.fillText(timestamp(state.completedAt), 500, 770);
       context.font = "30px Bahnschrift, sans-serif";
-      context.fillText(state.proofCode, 500, 830);
+      context.fillText(Quiz.displayCode(state.proofCode), 500, 830);
       context.strokeStyle = "#9db4a6";
       context.setLineDash([8, 8]);
       context.beginPath();

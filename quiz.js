@@ -23,6 +23,30 @@
       .toUpperCase();
   }
 
+  // Uppercase base32 preserves all 48 bits and avoids I/L/O/U ambiguity.
+  const SERIAL_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  const LEGACY_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+  function compactCode(id) {
+    let value = BigInt(`0x${id.slice(0, 12)}`);
+    let code = "";
+    for (let index = 0; index < 10; index++) {
+      code = SERIAL_ALPHABET[Number(value & 31n)] + code;
+      value >>= 5n;
+    }
+    return code;
+  }
+
+  function displayCode(code) {
+    if (/^SA26-[0-9A-F]{12}$/.test(code)) return compactCode(code.slice(5));
+    if (/^[A-Za-z0-9_-]{8}$/.test(code)) {
+      let value = 0n;
+      for (const character of code) value = (value << 6n) | BigInt(LEGACY_ALPHABET.indexOf(character));
+      return compactCode(value.toString(16).padStart(12, "0"));
+    }
+    return code;
+  }
+
   function createStore(bank, storage) {
     if (
       bank.length !== 40 ||
@@ -94,7 +118,8 @@
           state.score !== score(state) ||
           (state.status === "passed") !== state.score >= PASS_SCORE ||
           (state.status === "passed" &&
-            state.proofCode !== `SA26-${state.id.slice(0, 12)}`)
+            state.proofCode !== `SA26-${state.id.slice(0, 12)}` &&
+            (typeof state.proofCode !== "string" || displayCode(state.proofCode) !== compactCode(state.id)))
         ) {
           throw new Error("闖關結果不完整，請聯絡攤位工作人員。");
         }
@@ -243,7 +268,7 @@
         state.status = state.score >= PASS_SCORE ? "passed" : "failed";
         state.completedAt = new Date().toISOString();
         if (state.status === "passed")
-          state.proofCode = `SA26-${state.id.slice(0, 12)}`;
+          state.proofCode = compactCode(state.id);
         return save(state);
       },
       retry() {
@@ -264,6 +289,7 @@
 
   globalThis.Quiz = Object.freeze({
     createStore,
+    displayCode,
     STORAGE_KEY,
     QUESTION_COUNT,
     PASS_SCORE,
