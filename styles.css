@@ -368,3 +368,13 @@ dialog.glass { background: #f5f8f3d9; }
   body::before, .site-header, .site-footer, .proof-actions, #download-status { display: none; }
   .pass-ticket { background: white; box-shadow: none; border: 1px solid #aaa; }
 }
+/* Group proof identity, time metadata, and redemption instructions. */
+.pass-success { font-size: 23px; font-weight: 700; margin-bottom: 0; }
+.ticket-top { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.ticket-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.ticket-heading .ticket-label { margin: 0; }
+.ticket-heading #pass-code { overflow-wrap: anywhere; min-width: 0; }
+.ticket-details > div { justify-content: flex-start; gap: 0; }
+.ticket-details dd { text-align: left; }
+.ticket-bottom { column-gap: 4px; }
+.ticket-bottom > div { flex: 1; min-width: 0; }

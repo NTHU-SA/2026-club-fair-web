@@ -30,12 +30,10 @@
   function timestamp(value) {
     return new Intl.DateTimeFormat("zh-TW", {
       timeZone: "Asia/Taipei",
-      year: "numeric",
       month: "2-digit",
       day: "2-digit",
       hour: "2-digit",
       minute: "2-digit",
-      second: "2-digit",
       hour12: false,
     }).format(new Date(value));
   }
@@ -294,8 +292,8 @@
     {
       title: "下一站，海盜船",
       description: "過關後，到學生會攤位出示兌換證明，就能搭海盜船。",
-      icon: "ship",
-      label: "BOARDING PASS",
+      icon: "ticket",
+      label: "登船證",
     },
   ];
   function renderOnboarding() {
@@ -341,6 +339,7 @@
       if (retryDialog.open) retryDialog.close();
       element("pass-score").textContent = state.score;
       element("pass-time").textContent = timestamp(state.completedAt);
+      element("pass-time").dateTime = state.completedAt;
       element("pass-code").textContent = state.proofCode;
       return;
     }
@@ -536,18 +535,16 @@
       context.font = '26px "Microsoft JhengHei", sans-serif';
       context.fillText("2026 社團博覽會", 500, 160);
       context.font = 'bold 60px "Microsoft JhengHei", sans-serif';
-      context.fillText("海盜船兌換證明", 500, 300);
+      context.fillText("登船證", 500, 300);
       context.font = "24px Bahnschrift, sans-serif";
-      context.fillText("BOARDING PASS", 500, 355);
+      context.fillText(state.proofCode, 500, 355);
       context.font = "150px Bahnschrift, sans-serif";
       context.fillText(`${state.score} / 5`, 500, 570);
       context.font = '32px "Microsoft JhengHei", sans-serif';
-      context.fillText("挑戰成功", 500, 640);
+      context.fillText("挑戰成功，準備登船！", 500, 640);
       context.fillStyle = "#5d716c";
       context.font = '26px "Microsoft JhengHei", sans-serif';
-      context.fillText(timestamp(state.completedAt), 500, 770);
-      context.font = "30px Bahnschrift, sans-serif";
-      context.fillText(state.proofCode, 500, 830);
+      context.fillText(`通關時間：${timestamp(state.completedAt)}`, 500, 770);
       context.strokeStyle = "#9db4a6";
       context.setLineDash([8, 8]);
       context.beginPath();
@@ -556,9 +553,7 @@
       context.stroke();
       context.fillStyle = "#213c38";
       context.font = 'bold 34px "Microsoft JhengHei", sans-serif';
-      context.fillText("請至學生會攤位兌換海盜船", 500, 1010);
-      context.font = '24px "Microsoft JhengHei", sans-serif';
-      context.fillText("由現場工作人員核對", 500, 1070);
+      context.fillText("在A區入口學生會攤位出示截圖即可登船", 500, 1010);
       context.font = '22px "Microsoft JhengHei", sans-serif';
       context.fillText("國立清華大學學生會", 500, 1160);
       const link = document.createElement("a");
