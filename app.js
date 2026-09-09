@@ -403,6 +403,14 @@
     } else if (retryDialog.open) retryDialog.close();
   }
 
+  function celebratePass() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ticket = document.querySelector(".pass-ticket");
+    ticket.classList.add("is-arriving");
+    ticket.addEventListener("animationend", () => ticket.classList.remove("is-arriving"), { once: true });
+
+  }
+
   element("quiz-form").addEventListener("change", (event) =>
     safely(() => {
       if (!event.target.matches('input[type="radio"]')) return;
@@ -419,11 +427,13 @@
         announceCard();
         return;
       }
+      const wasActive = state.status === "active";
       state = store.submit();
       render();
       if (state.status === "passed") {
         window.scrollTo({ top: 0, behavior: "instant" });
         element("pass-title").focus({ preventScroll: true });
+        if (wasActive) celebratePass();
       }
     });
   });
