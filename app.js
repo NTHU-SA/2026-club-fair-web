@@ -405,6 +405,9 @@
 
   function celebratePass() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ticket = document.querySelector(".pass-ticket");
+    ticket.classList.add("is-arriving");
+    ticket.addEventListener("animationend", () => ticket.classList.remove("is-arriving"), { once: true });
     const confetti = document.createElement("div");
     confetti.className = "pass-confetti";
     confetti.setAttribute("aria-hidden", "true");
