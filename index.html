@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#d6ebe7" />
+    <meta name="theme-color" content="#f7f5f8" />
     <meta
       name="description"
       content="2026 社團博覽會：挑選五題、答對四題，出示兌換證明到學生會攤位搭海盜船。"
@@ -21,6 +21,7 @@
   </head>
   <body>
     <a class="skip-link" href="#main">跳至題目</a>
+    <div class="main-screen">
     <header class="site-header">
       <a
         class="brand"
@@ -35,7 +36,7 @@
           height="202"
         />
       </a>
-      <button class="header-map secondary-button" type="button" data-open-map>
+      <button class="header-map text-button" type="button" data-open-map aria-label="攤位地圖">
         <i data-lucide="map" aria-hidden="true"></i>攤位地圖
       </button>
     </header>
@@ -218,6 +219,8 @@
             <span class="ticket-sa" aria-hidden="true">NTHUSA</span>
           </div>
         </article>
+        <div class="pass-bottom-space">
+        <section class="pass-action-section" aria-label="登船證操作">
         <div class="proof-actions">
           <button class="primary-button" type="button" data-open-map>
             <i data-lucide="map" aria-hidden="true"></i>查看攤位地圖</button
@@ -226,6 +229,8 @@
           </button>
         </div>
         <p id="download-status" role="status" aria-live="polite"></p>
+        </section>
+        </div>
       </section>
 
       <section
@@ -251,6 +256,7 @@
         </p></noscript
       >
     </main>
+    </div>
 
     <footer class="site-footer">
       <div class="footer-inner">
