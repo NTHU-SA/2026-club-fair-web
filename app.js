@@ -353,8 +353,8 @@
     element("keep-button").disabled = !state.draft;
     element("skip-button").disabled = state.status !== "active";
     element("page-title").textContent = reviewing
-      ? "五題，準備好了"
-      : "挑一題，出發吧";
+      ? "五題，準備好囉"
+      : "想上船，先答題";
     element("quiz-intro").textContent = reviewing
       ? "確認答案，答對四題就能登船。"
       : "選你想答的，其他下次見！";

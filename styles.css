@@ -133,7 +133,6 @@ progress::-moz-progress-bar { background: var(--green); }
 .site-footer { margin-top: 36px; border-top: 1px solid #ffffffcc; background: linear-gradient(115deg, #ffffff4d, #d6ebe738 55%, #b081b710); box-shadow: inset 0 1px 0 #fff; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); color: var(--muted); }
 .footer-inner { max-width: 1080px; padding: 32px 40px 22px; margin: 0 auto; }
 .footer-main { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; padding-bottom: 24px; }
-.footer-event { color: var(--green); font-size: 11px; margin: 0 0 9px; }
 .footer-name { font-size: 17px; font-weight: 700; color: var(--ink); margin: 0 0 8px; line-height: 1.6; }
 .footer-contact { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; text-decoration: none; }
 .footer-contact svg { width: 16px; height: 16px; color: var(--green); }
@@ -148,7 +147,6 @@ progress::-moz-progress-bar { background: var(--green); }
 .result-view > h1 { font-size: 32px; }
 .result-intro { color: var(--muted); font-size: 13px; margin-bottom: 28px; line-height: 1.8; }
 .pass-ticket { position: relative; padding: 26px 32px 0; text-align: left; overflow: hidden; background: linear-gradient(125deg, #ffffffe6, #d6ebe7b8 60%, #e2cfe7b3); }
-.ticket-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-bottom: 25px; }
 .pass-stamp { display: inline-flex; align-items: center; gap: 6px; background: #d4e8db; color: var(--ink); padding: 6px 9px; border-radius: 4px; font-size: 11px; }
 .pass-stamp svg { width: 16px; height: 16px; }
 .ticket-label { margin: 16px 0 10px; font-size: 23px; font-weight: 700; }
