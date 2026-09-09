@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#d6ebe7" />
     <meta
       name="description"
-      content="2026 社團博覽會：挑選五題、答對四題，出示兌換證明到學生會攤位搭海盜船。"
+      content="2026 社團博覽會：挑選五題、答對四題，至學生會攤位由工作人員於過關頁面核銷後搭海盜船。"
     />
     <title>2026 社團博覽會｜國立清華大學學生會</title>
     <link rel="stylesheet" href="styles.css" />
@@ -125,7 +125,7 @@
               <i data-lucide="ticket" aria-hidden="true"></i>
               <div>
                 <strong>下一站，學生會攤位</strong
-                ><span>出示兌換證明，搭海盜船</span>
+                ><span>工作人員核銷後，搭海盜船</span>
               </div>
             </div>
             <button class="text-button" type="button" data-open-map>
@@ -188,16 +188,12 @@
       >
         <p class="eyebrow">CHALLENGE COMPLETED</p>
         <h1 id="pass-title" tabindex="-1">
-          準備登船<span class="title-dot">！</span>
+          挑戰成功，準備<span class="title-dot">登船</span>！
         </h1>
         <p class="result-intro">
-          截圖或下載這張證明，至學生會攤位兌換海盜船體驗。
+          請至學生會攤位，將此頁面交由工作人員點擊核銷後兌換海盜船體驗。
         </p>
         <article class="pass-ticket glass" aria-label="海盜船兌換證明">
-          <div class="pass-stamp">
-            <i data-lucide="badge-check" aria-hidden="true"></i
-            ><span>挑戰成功</span>
-          </div>
           <p class="ticket-label">海盜船兌換證明 <span>BOARDING PASS</span></p>
           <p class="ticket-score">
             <strong id="pass-score">4</strong><span>/ 5 題答對</span>
@@ -205,7 +201,7 @@
           <dl class="ticket-details">
             <div>
               <dt>通關時間</dt>
-              <dd id="pass-time"></dd>
+              <dd id="pass-time" class="mono"></dd>
             </div>
             <div>
               <dt>紀錄編號</dt>
@@ -221,11 +217,22 @@
         <div class="proof-actions">
           <button class="primary-button" type="button" data-open-map>
             <i data-lucide="map" aria-hidden="true"></i>查看攤位地圖</button
-          ><button class="secondary-button" type="button" id="download-proof">
-            <i data-lucide="download" aria-hidden="true"></i>下載證明
+          ><button id="redeem-button" class="secondary-button" type="button">
+            <i data-lucide="stamp" aria-hidden="true"></i>工作人員核銷
           </button>
         </div>
-        <p id="download-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section
+        id="redeemed-view"
+        class="result-view"
+        aria-labelledby="redeemed-title"
+        hidden
+      >
+        <h1 id="redeemed-title" tabindex="-1">本機紀錄已清除</h1>
+        <p id="redeemed-description" class="result-intro">
+          此頁面已無有效過關紀錄，請洽工作人員。
+        </p>
       </section>
 
       <section
@@ -385,6 +392,30 @@
           <p id="booth-empty" hidden>沒有符合的社團</p>
         </section>
       </div>
+    </dialog>
+
+    <dialog
+      id="redeem-dialog"
+      class="glass result-dialog"
+      aria-labelledby="redeem-title"
+      aria-describedby="redeem-description"
+    >
+      <h2 id="redeem-title">工作人員確認核銷</h2>
+      <p id="redeem-description">
+        請由工作人員確認兌換資格後操作。核銷會清除本機作答與過關紀錄，且無法復原。
+      </p>
+      <p id="redeem-code" class="mono"></p>
+      <button
+        id="cancel-redeem"
+        class="secondary-button"
+        type="button"
+        autofocus
+      >
+        取消，保留紀錄
+      </button>
+      <button id="confirm-redeem" class="primary-button" type="button">
+        <i data-lucide="stamp" aria-hidden="true"></i>確認核銷並清除紀錄
+      </button>
     </dialog>
 
     <dialog

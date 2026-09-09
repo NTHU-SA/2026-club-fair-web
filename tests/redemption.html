@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Redemption regression tests</title>
+  <script src="../data/questions.js"></script>
+  <script src="../quiz.js"></script>
+  <h1>Redemption regression tests</h1>
+  <pre id="result">Running...</pre>
+  <script>
+    "use strict";
+    const result = document.getElementById("result");
+    const checks = [];
+    function assert(condition, message) {
+      if (!condition) throw new Error(message);
+      checks.push(message);
+    }
+    function rejects(action, message) {
+      let rejected = false;
+      try {
+        action();
+      } catch {
+        rejected = true;
+      }
+      assert(rejected, message);
+    }
+    try {
+      const records = new Map([["unrelated", "keep"]]);
+      let blocked = false;
+      const storage = {
+        getItem: (key) => records.get(key) ?? null,
+        setItem: (key, value) => records.set(key, value),
+        removeItem: (key) => {
+          if (blocked) throw new Error("Storage blocked");
+          records.delete(key);
+        },
+      };
+      const store = Quiz.createStore(QUESTION_BANK, storage);
+      let state = store.load();
+      rejects(() => store.redeem(state.id), "Reject active challenge");
+      for (let count = 0; count < 5; count++) {
+        const question = QUESTION_BANK.find(
+          (entry) => entry.id === state.deck[0],
+        );
+        store.answer(question.id, question.answer);
+        state = store.keep(question.id);
+      }
+      state = store.submit();
+      assert(
+        /^SA26-[0-9A-F]{6}$/.test(state.proofCode),
+        "Generate six-character proof code",
+      );
+      assert(
+        store.load().proofCode === state.proofCode,
+        "Preserve proof on reload",
+      );
+      const saved = records.get(Quiz.STORAGE_KEY);
+      records.set(
+        Quiz.STORAGE_KEY,
+        JSON.stringify({
+          ...state,
+          proofCode: `SA26-${state.id.slice(0, 12)}`,
+        }),
+      );
+      rejects(() => store.load(), "Reject legacy twelve-character code");
+      records.set(Quiz.STORAGE_KEY, saved);
+      rejects(() => store.redeem("stale-id"), "Reject mismatched challenge ID");
+      blocked = true;
+      rejects(() => store.redeem(state.id), "Report storage removal failure");
+      assert(
+        records.get(Quiz.STORAGE_KEY) === saved,
+        "Keep record when removal fails",
+      );
+      blocked = false;
+      store.redeem(state.id);
+      assert(
+        !records.has(Quiz.STORAGE_KEY),
+        "Remove record without creating a challenge",
+      );
+      assert(records.get("unrelated") === "keep", "Preserve unrelated storage");
+      rejects(() => store.redeem(state.id), "Reject duplicate redemption");
+      result.textContent = `PASS: ${checks.length} checks\n${checks.join("\n")}`;
+      result.dataset.status = "passed";
+    } catch (error) {
+      result.textContent = `FAIL: ${error.message}\n${checks.join("\n")}`;
+      result.dataset.status = "failed";
+      throw error;
+    }
+  </script>
+</html>

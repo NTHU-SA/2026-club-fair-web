@@ -10,6 +10,8 @@
   const retryDialog = element("retry-dialog");
   const mapDialog = element("map-dialog");
   const resetDialog = element("reset-dialog");
+  const redeemDialog = element("redeem-dialog");
+  let redeemId;
 
   function icons() {
     globalThis.lucide?.createIcons({ attrs: { "aria-hidden": "true" } });
@@ -86,11 +88,12 @@
     element("booth-empty").hidden = matches.length > 0;
   }
   function showError(error) {
-    for (const dialog of [retryDialog, mapDialog, resetDialog])
+    for (const dialog of [retryDialog, mapDialog, resetDialog, redeemDialog])
       if (dialog.open) dialog.close();
     element("quiz-view").hidden = true;
     element("onboarding-view").hidden = true;
     element("pass-view").hidden = true;
+    element("redeemed-view").hidden = true;
     element("error-view").hidden = false;
     element("error-message").textContent =
       error.message || "發生未預期的錯誤，請重新載入。";
@@ -293,7 +296,8 @@
     },
     {
       title: "下一站，海盜船",
-      description: "過關後，到學生會攤位出示兌換證明，就能搭海盜船。",
+      description:
+        "過關後，到學生會攤位，將此頁面交由工作人員點擊核銷後搭海盜船。",
       icon: "ship",
       label: "BOARDING PASS",
     },
@@ -328,7 +332,22 @@
 
   function render() {
     element("error-view").hidden = true;
+    element("redeemed-view").hidden = Boolean(state);
+    if (!state) {
+      element("redeemed-title").textContent = "本機紀錄已清除";
+      element("redeemed-description").textContent =
+        "此頁面已無有效過關紀錄，請洽工作人員。";
+      for (const dialog of [retryDialog, mapDialog, resetDialog, redeemDialog])
+        if (dialog.open) dialog.close();
+      element("onboarding-view").hidden = true;
+      element("quiz-view").hidden = true;
+      element("pass-view").hidden = true;
+      element("redeemed-title").focus({ preventScroll: true });
+      return;
+    }
     const passed = state.status === "passed";
+    if (redeemDialog.open && (!passed || state.id !== redeemId))
+      redeemDialog.close();
     const onboarding = state.status === "active" && state.onboarding < 3;
     element("onboarding-view").hidden = !onboarding;
     element("quiz-view").hidden = passed || onboarding;
@@ -356,7 +375,7 @@
       ? "五題，準備好囉"
       : "想上船，先答題";
     element("quiz-intro").textContent = reviewing
-      ? "確認答案，答對四題就能登船。"
+      ? "確認答案，答對四題就能登船！"
       : "選你想答的，其他下次見！";
     const answered = Object.keys(state.answers).length;
     element("answered-count").textContent = String(answered).padStart(2, "0");
@@ -479,7 +498,32 @@
     resetDialog.showModal(),
   );
   element("cancel-reset").addEventListener("click", () => resetDialog.close());
-  for (const dialog of [retryDialog, mapDialog, resetDialog]) {
+  element("redeem-button").addEventListener("click", () =>
+    safely(() => {
+      state = store.load();
+      render();
+      if (state.status !== "passed") return;
+      redeemId = state.id;
+      element("redeem-code").textContent = state.proofCode;
+      redeemDialog.showModal();
+    }),
+  );
+  element("cancel-redeem").addEventListener("click", () =>
+    redeemDialog.close(),
+  );
+  element("confirm-redeem").addEventListener("click", () =>
+    safely(() => {
+      store.redeem(redeemId);
+      state = null;
+      redeemId = undefined;
+      render();
+      element("redeemed-title").textContent = "核銷完成";
+      element("redeemed-description").textContent =
+        "本機作答與過關紀錄已清除，請依工作人員指示登船。";
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }),
+  );
+  for (const dialog of [retryDialog, mapDialog, resetDialog, redeemDialog]) {
     dialog.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -496,81 +540,28 @@
     }),
   );
   window.addEventListener("storage", (event) => {
-    if (event.key === globalThis.Quiz.STORAGE_KEY || event.key === null)
+    if (
+      event.storageArea === localStorage &&
+      (event.key === globalThis.Quiz.STORAGE_KEY || event.key === null)
+    )
       safely(() => {
-        state = store.load();
+        state =
+          localStorage.getItem(globalThis.Quiz.STORAGE_KEY) === null
+            ? null
+            : store.load();
         render();
       });
   });
   window.addEventListener("pageshow", (event) => {
     if (event.persisted)
       safely(() => {
-        state = store.load();
+        state =
+          localStorage.getItem(globalThis.Quiz.STORAGE_KEY) === null
+            ? null
+            : store.load();
         render();
       });
   });
-
-  element("download-proof").addEventListener("click", () =>
-    safely(() => {
-      state = store.load();
-      if (state.status !== "passed") {
-        render();
-        return;
-      }
-      const canvas = document.createElement("canvas");
-      canvas.width = 1000;
-      canvas.height = 1280;
-      const context = canvas.getContext("2d");
-      if (!context)
-        throw new Error("此瀏覽器無法產生證明圖片，請直接出示過關畫面。");
-      const background = context.createLinearGradient(0, 0, 1000, 1280);
-      background.addColorStop(0, "#d6ebe7");
-      background.addColorStop(0.6, "#f4f7f4");
-      background.addColorStop(1, "#d9c5dd");
-      context.fillStyle = background;
-      context.fillRect(0, 0, 1000, 1280);
-      context.fillStyle = "#ffffffaa";
-      context.fillRect(64, 64, 872, 1152);
-      context.fillStyle = "#213c38";
-      context.textAlign = "center";
-      context.font = '26px "Microsoft JhengHei", sans-serif';
-      context.fillText("2026 社團博覽會", 500, 160);
-      context.font = 'bold 60px "Microsoft JhengHei", sans-serif';
-      context.fillText("海盜船兌換證明", 500, 300);
-      context.font = "24px Bahnschrift, sans-serif";
-      context.fillText("BOARDING PASS", 500, 355);
-      context.font = "150px Bahnschrift, sans-serif";
-      context.fillText(`${state.score} / 5`, 500, 570);
-      context.font = '32px "Microsoft JhengHei", sans-serif';
-      context.fillText("挑戰成功", 500, 640);
-      context.fillStyle = "#5d716c";
-      context.font = '26px "Microsoft JhengHei", sans-serif';
-      context.fillText(timestamp(state.completedAt), 500, 770);
-      context.font = "30px Bahnschrift, sans-serif";
-      context.fillText(state.proofCode, 500, 830);
-      context.strokeStyle = "#9db4a6";
-      context.setLineDash([8, 8]);
-      context.beginPath();
-      context.moveTo(120, 910);
-      context.lineTo(880, 910);
-      context.stroke();
-      context.fillStyle = "#213c38";
-      context.font = 'bold 34px "Microsoft JhengHei", sans-serif';
-      context.fillText("請至學生會攤位兌換海盜船", 500, 1010);
-      context.font = '24px "Microsoft JhengHei", sans-serif';
-      context.fillText("由現場工作人員核對", 500, 1070);
-      context.font = '22px "Microsoft JhengHei", sans-serif';
-      context.fillText("國立清華大學學生會", 500, 1160);
-      const link = document.createElement("a");
-      link.download = `${state.proofCode}.png`;
-      link.href = canvas.toDataURL("image/png");
-      document.body.append(link);
-      link.click();
-      link.remove();
-      element("download-status").textContent =
-        "證明圖片已產生；也可直接出示此畫面。";
-    }),
-  );
 
   safely(() => {
     if (!globalThis.Quiz || !Array.isArray(bank))

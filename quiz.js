@@ -94,7 +94,7 @@
           state.score !== score(state) ||
           (state.status === "passed") !== state.score >= PASS_SCORE ||
           (state.status === "passed" &&
-            state.proofCode !== `SA26-${state.id.slice(0, 12)}`)
+            state.proofCode !== `SA26-${state.id.slice(0, 6)}`)
         ) {
           throw new Error("闖關結果不完整，請聯絡攤位工作人員。");
         }
@@ -243,13 +243,23 @@
         state.status = state.score >= PASS_SCORE ? "passed" : "failed";
         state.completedAt = new Date().toISOString();
         if (state.status === "passed")
-          state.proofCode = `SA26-${state.id.slice(0, 12)}`;
+          state.proofCode = `SA26-${state.id.slice(0, 6)}`;
         return save(state);
       },
       retry() {
         const state = requireState();
         if (state.status !== "failed") return state;
         return draw(state.attempt + 1, 3);
+      },
+      redeem(expectedId) {
+        const state = requireState();
+        if (state.status !== "passed" || state.id !== expectedId)
+          throw new Error("過關紀錄已變更，請重新確認後再核銷。");
+        try {
+          storage.removeItem(STORAGE_KEY);
+        } catch {
+          throw new Error("無法清除本機紀錄，尚未完成核銷。請檢查瀏覽器設定。");
+        }
       },
       reset() {
         try {
