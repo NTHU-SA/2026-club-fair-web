@@ -125,7 +125,7 @@ progress::-moz-progress-bar { background: var(--green); }
 .submit-bar strong { display: block; font-size: 12px; }
 .submit-bar > div > span { display: block; margin-top: 5px; font-size: 10px; color: var(--muted); }
 .primary-button, .secondary-button { border-radius: 6px; min-height: 48px; padding: 12px 20px; display: inline-flex; justify-content: center; align-items: center; gap: 10px; border: 1px solid transparent; font-size: 13px; font-weight: 600; line-height: 1.5; }
-.primary-button { background: linear-gradient(140deg, #ffffff18, transparent 70%), var(--green); color: #fff; border-color: #b081b7; box-shadow: inset 0 1px 0 #ffffff60, 0 4px 14px #75507c26; }
+.primary-button { background: linear-gradient(140deg, #ffffff18, transparent 70%), var(--green); color: #fff;}
 .primary-button:hover:not(:disabled) { background: var(--green-dark); }
 .primary-button:disabled { color: #75827b; background: #dde5df; box-shadow: none; }
 .secondary-button { color: var(--green); background: #ffffff66; border-color: #afc7b9; }
@@ -166,8 +166,6 @@ dd { margin: 0; text-align: right; }
 .ticket-bottom div > span { font-size: 10px; color: var(--muted); display: block; line-height: 1.8; }
 .ticket-sa { font-family: "Bahnschrift", sans-serif; font-weight: 700; font-size: 32px; color: var(--ink); margin-left: auto; }
 .proof-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 25px; }
-.proof-note { margin: 20px 0 0; font-size: 11px; color: var(--muted); display: flex; justify-content: center; align-items: center; gap: 6px; }
-.proof-note svg { width: 14px; height: 14px; }
 #download-status { font-size: 12px; margin-top: 12px; }
 dialog { color: var(--ink); padding: 32px; max-width: calc(100% - 32px); max-height: calc(100dvh - 40px); }
 dialog::backdrop { background: #243f3955; backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); }
@@ -369,6 +367,6 @@ dialog.glass { background: #f5f8f3d9; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media print {
-  body::before, .site-header, .site-footer, .proof-actions, .proof-note, #download-status { display: none; }
+  body::before, .site-header, .site-footer, .proof-actions, #download-status { display: none; }
   .pass-ticket { background: white; box-shadow: none; border: 1px solid #aaa; }
 }
