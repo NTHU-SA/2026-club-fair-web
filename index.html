@@ -215,32 +215,36 @@
         aria-labelledby="pass-title"
         hidden
       >
-        <p class="eyebrow">CHALLENGE COMPLETED</p>
+        <p class="eyebrow">MISSION COMPLETED</p>
         <h1 id="pass-title" tabindex="-1">
           挑戰成功，準備<span class="title-dot">登船</span>！
         </h1>
-        <p class="result-intro">
-          海盜船開放情形可能視天候或排隊人數調整，請關注學生會 Instagram。
-        </p>
-        <article class="pass-ticket glass" aria-label="海盜船兌換證明">
-          <p class="ticket-label">海盜船兌換證明 <span>BOARDING PASS</span></p>
-          <p class="ticket-score">
-            <strong id="pass-score">4</strong><span>/ 5 題答對</span>
-          </p>
-          <dl class="ticket-details">
-            <div>
-              <dt>通關時間</dt>
-              <dd id="pass-time" class="mono"></dd>
+        <article class="pass-ticket glass" aria-label="Boarding pass">
+          <div class="ticket-header">
+            <p class="ticket-label">BOARDING PASS</p>
+            <div class="ticket-location">
+              <i data-lucide="map-pin" aria-hidden="true"></i>
+              <div><strong>學生會攤位</strong><span>A 區入口處</span></div>
             </div>
-            <div>
-              <dt>紀錄編號</dt>
-              <dd id="pass-code" class="mono"></dd>
-            </div>
-          </dl>
-          <div class="ticket-bottom">
-            <i data-lucide="map-pin" aria-hidden="true"></i>
-            <div><strong>學生會攤位</strong><span>A 區入口處</span></div>
-            <span class="ticket-sa" aria-hidden="true">NTHUSA</span>
+          </div>
+          <div class="ticket-record">
+            <p class="ticket-score">
+              <strong id="pass-score">4</strong><span>/ 5 題答對</span>
+            </p>
+            <dl class="ticket-details">
+              <div>
+                <dt>學號</dt>
+                <dd id="pass-student-number" class="mono"></dd>
+              </div>
+              <div>
+                <dt>通關時間</dt>
+                <dd id="pass-time" class="mono"></dd>
+              </div>
+              <div>
+                <dt>紀錄編號</dt>
+                <dd id="pass-code" class="mono"></dd>
+              </div>
+            </dl>
           </div>
         </article>
         <div class="proof-actions">

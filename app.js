@@ -386,6 +386,7 @@
     if (passed) {
       if (retryDialog.open) retryDialog.close();
       element("pass-score").textContent = state.score;
+      element("pass-student-number").textContent = state.studentId || "未填寫";
       element("pass-time").textContent = timestamp(state.completedAt);
       element("pass-code").textContent = state.proofCode;
       const configured = ticketConfigured();

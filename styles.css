@@ -144,22 +144,23 @@ progress::-moz-progress-bar { background: var(--green); }
 .result-view { max-width: 590px; margin: 0 auto; text-align: center; padding: 50px 0 30px; animation: arrive .5s ease; }
 .result-view > h1 { font-size: 32px; }
 .result-intro { color: var(--muted); font-size: 13px; margin-bottom: 28px; line-height: 1.8; }
-.pass-ticket { --ticket-stub-height: 94px; --tear-position: calc(100% - var(--ticket-stub-height) - 1px); position: relative; padding: 26px 32px 0; text-align: left; overflow: hidden; background: linear-gradient(125deg, #ffffffe6, #d6ebe7b8 60%, #e2cfe7b3); border-top: 5px solid var(--green); -webkit-mask: radial-gradient(circle at left var(--tear-position), transparent 11px, #000 12px) left / 51% 100% no-repeat, radial-gradient(circle at right var(--tear-position), transparent 11px, #000 12px) right / 51% 100% no-repeat; mask: radial-gradient(circle at left var(--tear-position), transparent 11px, #000 12px) left / 51% 100% no-repeat, radial-gradient(circle at right var(--tear-position), transparent 11px, #000 12px) right / 51% 100% no-repeat; }
-.ticket-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 22px; padding-bottom: 18px; border-bottom: 1px solid var(--line); font-size: 23px; font-weight: 700; }
-.ticket-label > span { font-family: "Bahnschrift", sans-serif; font-size: 11px; font-weight: 400; color: var(--muted); white-space: nowrap; }
-.ticket-score { display: flex; align-items: baseline; gap: 12px; margin: 0 0 22px; }
+.pass-ticket { --ticket-header-height: 148px; --tear-position: calc(var(--ticket-header-height) + 5px); position: relative; margin-top: 40px; padding: 0; text-align: left; overflow: hidden; background: linear-gradient(125deg, #ffffffe6, #d6ebe7b8 60%, #e2cfe7b3); border-top: 5px solid var(--green); -webkit-mask: radial-gradient(circle at left var(--tear-position), transparent 11px, #000 12px) left / 51% 100% no-repeat, radial-gradient(circle at right var(--tear-position), transparent 11px, #000 12px) right / 51% 100% no-repeat; mask: radial-gradient(circle at left var(--tear-position), transparent 11px, #000 12px) left / 51% 100% no-repeat, radial-gradient(circle at right var(--tear-position), transparent 11px, #000 12px) right / 51% 100% no-repeat; }
+.ticket-header { height: var(--ticket-header-height); padding: 36px 40px; }
+.ticket-label { margin: 0 0 24px; font-family: "Bahnschrift", sans-serif; font-size: 24px; line-height: 1.3; font-weight: 700; }
+.ticket-record { padding: 32px 40px 40px; border-top: 1px dashed #839e8d; }
+.ticket-score { display: flex; align-items: baseline; gap: 12px; margin: 0 0 32px; }
 .ticket-score strong { font-size: 68px; font-weight: 400; line-height: 1.2; }
 .ticket-score > span { font-size: 13px; color: var(--muted); }
-.ticket-details { display: flex; flex-wrap: wrap; gap: 16px 12px; margin: 0 0 26px; font-size: 12px; }
+.ticket-details { display: flex; flex-wrap: wrap; gap: 24px; margin: 0; font-size: 12px; }
 .ticket-details > div { display: grid; flex: 1 1 max-content; align-content: start; gap: 8px; min-width: 0; }
 .ticket-details dd { text-align: left; font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
 dt { color: var(--muted); flex-shrink: 0; }
 dd { margin: 0; text-align: right; }
-.ticket-bottom { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; height: var(--ticket-stub-height); gap: 12px; margin: 0 -32px; padding: 16px 32px; border-top: 1px dashed #839e8d; background: #ffffff50; }
-.ticket-bottom > svg { color: var(--coral); }
-.ticket-bottom strong { font-size: 13px; display: block; margin-bottom: 5px; }
-.ticket-bottom div > span { font-size: 10px; color: var(--muted); display: block; line-height: 1.8; }
-.ticket-sa { font-family: "Bahnschrift", sans-serif; font-weight: 700; font-size: 32px; color: var(--ink); white-space: nowrap; }
+.ticket-location { display: flex; align-items: center; gap: 12px; }
+.ticket-location > svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--coral); }
+.ticket-location > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; line-height: 1.8; }
+.ticket-location strong { font-size: 13px; }
+.ticket-location div > span { font-size: 12px; color: var(--muted); }
 .student-fields { max-width: 360px; margin: 20px auto; text-align: left; }
 .student-fields label { display: block; margin-bottom: 8px; font-size: 14px; }
 .student-fields input { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font: inherit; background: #ffffffb0; }
@@ -269,12 +270,12 @@ body:has(dialog[open]) { overflow: hidden; }
   .result-view { padding-top: 36px; }
   .result-view > h1 { font-size: 27px; }
   .result-intro { font-size: 12px; }
-  .pass-ticket { --ticket-stub-height: 86px; padding: 22px 22px 0; }
-  .ticket-label { flex-direction: column; align-items: flex-start; gap: 6px; font-size: 22px; }
+  .pass-ticket { margin-top: 32px; }
+  .ticket-header { padding: 32px 28px; }
+  .ticket-label { font-size: 22px; }
+  .ticket-record { padding: 28px 28px 32px; }
   .ticket-details dd { font-size: 13px; }
-  .ticket-bottom { margin: 0 -22px; padding: 16px 22px; gap: 10px; }
   .ticket-score strong { font-size: 58px; }
-  .ticket-sa { font-size: 23px; }
   .proof-actions { gap: 9px; }
   .proof-actions > button { padding: 12px 14px; font-size: 12px; }
   dialog { padding: 26px 22px; }
