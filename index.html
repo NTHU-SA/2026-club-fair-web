@@ -72,8 +72,8 @@
             aria-describedby="student-privacy"
           />
           <p id="student-privacy">
-            學號用於兌換資格與防止重複核銷，將明文包含在 QR Code 網址中。
-            工作人員核銷後，學號與核銷時間會記入學生會的 Google Sheet。
+            隱私權聲明：學號僅用於兌換資格與防止重複核銷。<br />
+            工作人員核銷後，學號與核銷時間將會被上傳並記錄。
           </p>
         </div>
         <a
@@ -243,43 +243,52 @@
             <span class="ticket-sa" aria-hidden="true">NTHUSA</span>
           </div>
         </article>
-        <form id="ticket-form" class="ticket-request">
-          <div id="pass-student-fields" class="student-fields" hidden>
-            <label for="pass-student-id">補填學號</label>
-            <input
-              id="pass-student-id"
-              type="text"
-              inputmode="numeric"
-              pattern="[0-9]{9}"
-              maxlength="9"
-              autocomplete="off"
-            />
-          </div>
-          <div class="proof-actions">
-            <button class="primary-button" type="button" data-open-map>
-              <i data-lucide="map" aria-hidden="true"></i>查看攤位地圖
-            </button>
-            <button id="ticket-button" class="secondary-button" type="submit">
-              <i data-lucide="stamp" aria-hidden="true"></i>工作人員核銷
-            </button>
-          </div>
+        <div class="proof-actions">
+          <button class="primary-button" type="button" data-open-map>
+            <i data-lucide="map" aria-hidden="true"></i>查看攤位地圖
+          </button>
+          <button
+            id="ticket-button"
+            class="secondary-button"
+            type="button"
+            aria-expanded="false"
+            aria-controls="ticket-panel"
+          >
+            <i data-lucide="stamp" aria-hidden="true"></i>工作人員核銷
+          </button>
+        </div>
+        <section id="ticket-panel" aria-label="工作人員核銷" hidden>
           <p id="ticket-status" role="status" aria-live="polite"></p>
-        </form>
-        <div
-          id="ticket-qr"
-          role="img"
-          aria-label="供工作人員掃描核銷的 QR Code"
-          hidden
-        ></div>
-        <a
-          id="ticket-staff-link"
-          class="text-button"
-          target="_blank"
-          rel="noopener noreferrer"
-          hidden
-        >
-          <i data-lucide="external-link" aria-hidden="true"></i>工作人員核銷頁
-        </a>
+          <form id="ticket-form" class="ticket-request">
+            <div id="pass-student-fields" class="student-fields" hidden>
+              <label for="pass-student-id">補填學號</label>
+              <input
+                id="pass-student-id"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]{9}"
+                maxlength="9"
+                autocomplete="off"
+              />
+              <button class="secondary-button" type="submit">確認學號</button>
+            </div>
+          </form>
+          <div
+            id="ticket-qr"
+            role="img"
+            aria-label="供工作人員掃描核銷的 QR Code"
+            hidden
+          ></div>
+          <a
+            id="ticket-staff-link"
+            class="text-button"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            <i data-lucide="external-link" aria-hidden="true"></i>工作人員核銷頁
+          </a>
+        </section>
       </section>
 
       <section

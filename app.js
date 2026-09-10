@@ -350,6 +350,8 @@
     element("error-view").hidden = true;
     element("redeemed-view").hidden = Boolean(state);
     if (!state) {
+      element("ticket-panel").hidden = true;
+      element("ticket-button").setAttribute("aria-expanded", "false");
       element("redeemed-title").textContent = "本機紀錄已清除";
       element("redeemed-description").textContent =
         "此頁面已無有效過關紀錄，請洽工作人員。";
@@ -363,6 +365,8 @@
     }
     const passed = state.status === "passed";
     if (ticketAttempt && (state.id !== ticketAttempt || !passed)) {
+      element("ticket-panel").hidden = true;
+      element("ticket-button").setAttribute("aria-expanded", "false");
       element("ticket-qr").replaceChildren();
       element("ticket-qr").hidden = true;
       element("ticket-staff-link").hidden = true;
@@ -384,18 +388,16 @@
       element("pass-score").textContent = state.score;
       element("pass-time").textContent = timestamp(state.completedAt);
       element("pass-code").textContent = state.proofCode;
-      element("pass-student-fields").hidden = Boolean(state.studentId);
-      element("pass-student-id").required = !state.studentId;
-      const url = globalThis.CLUB_FAIR_CONFIG?.redemptionUrl || "";
-      const key = globalThis.CLUB_FAIR_CONFIG?.qrKey || "";
-      const configured =
-        /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(
-          url,
-        ) &&
-        typeof key === "string" &&
-        key.length > 0 &&
-        key.length <= 128;
-      element("ticket-button").disabled = !configured;
+      const configured = ticketConfigured();
+      element("pass-student-fields").hidden =
+        !configured || Boolean(state.studentId);
+      element("pass-student-id").required = configured && !state.studentId;
+      if (!configured) {
+        element("ticket-qr").replaceChildren();
+        element("ticket-qr").hidden = true;
+        element("ticket-staff-link").hidden = true;
+        element("ticket-staff-link").removeAttribute("href");
+      }
       element("ticket-status").textContent = configured
         ? "請由工作人員掃碼後核銷；兌換結果以系統顯示為準。"
         : "線上核銷尚未啟用，請洽學生會工作人員。";
@@ -547,18 +549,27 @@
     resetDialog.showModal(),
   );
   element("cancel-reset").addEventListener("click", () => resetDialog.close());
-  element("ticket-form").addEventListener("submit", (event) => {
-    event.preventDefault();
+  function ticketConfigured() {
+    const url = globalThis.CLUB_FAIR_CONFIG?.redemptionUrl || "";
+    const key = globalThis.CLUB_FAIR_CONFIG?.qrKey || "";
+    return (
+      /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(
+        url,
+      ) &&
+      typeof key === "string" &&
+      key.length > 0 &&
+      key.length <= 128
+    );
+  }
+  function generateTicket() {
     try {
       state = store.load();
-      if (state.status !== "passed" || element("ticket-button").disabled) {
-        event.preventDefault();
+      if (!state || state.status !== "passed" || !ticketConfigured()) {
         render();
         return;
       }
       if (!state.studentId) {
         if (!element("pass-student-id").reportValidity()) {
-          event.preventDefault();
           return;
         }
         state = store.identify(element("pass-student-id").value);
@@ -580,9 +591,31 @@
       ticketAttempt = state.id;
       render();
     } catch (error) {
-      event.preventDefault();
-      showError(error);
+      element("ticket-qr").hidden = true;
+      element("ticket-staff-link").hidden = true;
+      element("ticket-status").textContent =
+        error.message || "無法產生 QR Code，請稍後再試。";
     }
+  }
+  element("ticket-button").addEventListener("click", () => {
+    if (!element("ticket-panel").hidden) {
+      element("ticket-panel").hidden = true;
+      element("ticket-button").setAttribute("aria-expanded", "false");
+      return;
+    }
+    safely(() => {
+      state = store.load();
+      render();
+      if (!state || state.status !== "passed") return;
+      ticketAttempt = state.id;
+      element("ticket-panel").hidden = false;
+      element("ticket-button").setAttribute("aria-expanded", "true");
+      if (ticketConfigured() && state.studentId) generateTicket();
+    });
+  });
+  element("ticket-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    generateTicket();
   });
   for (const dialog of [retryDialog, mapDialog, resetDialog]) {
     dialog.addEventListener("keydown", (event) => {
