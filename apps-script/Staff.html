@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <base target="_top" />
+    <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #303b39;
+        --muted: #5c6c67;
+        --green: #75507c;
+        --green-dark: #603c67;
+        --line: rgba(91, 104, 98, 0.19);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background: #d6ebe7;
+        font:
+          16px "Microsoft JhengHei",
+          "PingFang TC",
+          sans-serif;
+        letter-spacing: 0;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background:
+          linear-gradient(
+            118deg,
+            transparent 20%,
+            #ffffff9c 33%,
+            #ffffff20 34%,
+            transparent 52%
+          ),
+          linear-gradient(
+            35deg,
+            #cce6df 5%,
+            #d6ebe7 28%,
+            #f1f6ef 49%,
+            #d9c5dd80 72%,
+            #c8e3dc 100%
+          );
+      }
+      main {
+        max-width: 630px;
+        margin: auto;
+        padding: 0 20px 40px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        min-height: 74px;
+        padding: 14px 0;
+        border-bottom: 1px solid #ffffff70;
+      }
+      header strong {
+        font:
+          bold 28px Bahnschrift,
+          sans-serif;
+      }
+      header span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .heading {
+        padding: 36px 0 12px;
+      }
+      .eyebrow {
+        font:
+          600 11px Bahnschrift,
+          sans-serif;
+        color: var(--muted);
+        margin: 0 0 12px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.35;
+      }
+      h1 span {
+        color: var(--green);
+      }
+      p {
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+      }
+      label {
+        display: block;
+        margin: 24px 0 8px;
+        font-size: 14px;
+      }
+      input {
+        width: 100%;
+        padding: 12px;
+        min-height: 48px;
+        font: inherit;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #ffffffb0;
+      }
+      button {
+        min-height: 48px;
+        padding: 12px 24px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        background:
+          linear-gradient(140deg, #ffffff18, transparent 70%), var(--green);
+        color: white;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.5;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button:hover:not(:disabled) {
+        background: var(--green-dark);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .secondary {
+        color: var(--green);
+        background: #ffffff66;
+        border-color: #afc7b9;
+      }
+      .secondary:hover:not(:disabled) {
+        background: white;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .record {
+        --ticket-padding: 24px;
+        --tear-position: calc(100% - var(--ticket-padding) - 33px);
+        margin: 24px 0;
+        padding: var(--ticket-padding);
+        border: 1px solid #ffffffd9;
+        border-top: 5px solid var(--green);
+        border-radius: 8px;
+        background: linear-gradient(
+          125deg,
+          #ffffffe6,
+          #d6ebe7b8 60%,
+          #e2cfe7b3
+        );
+        box-shadow:
+          0 18px 50px #5445600d,
+          inset 0 2px 2px #fff;
+        -webkit-mask:
+          radial-gradient(
+              circle at left var(--tear-position),
+              transparent 11px,
+              #000 12px
+            )
+            left / 51% 100% no-repeat,
+          radial-gradient(
+              circle at right var(--tear-position),
+              transparent 11px,
+              #000 12px
+            )
+            right / 51% 100% no-repeat;
+        mask:
+          radial-gradient(
+              circle at left var(--tear-position),
+              transparent 11px,
+              #000 12px
+            )
+            left / 51% 100% no-repeat,
+          radial-gradient(
+              circle at right var(--tear-position),
+              transparent 11px,
+              #000 12px
+            )
+            right / 51% 100% no-repeat;
+      }
+      .record::after {
+        content: "";
+        display: block;
+        height: 32px;
+        margin-top: 24px;
+        border-top: 1px dashed #839e8d80;
+      }
+      .record-title {
+        margin: 0 0 20px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+        font-size: 18px;
+        font-weight: 700;
+      }
+      dl {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        margin: 0;
+      }
+      dl > div {
+        flex: 1 1 max-content;
+        min-width: 0;
+      }
+      dt {
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 8px;
+      }
+      dd {
+        margin: 0;
+        font:
+          16px Bahnschrift,
+          "Microsoft JhengHei",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+      #student {
+        font-size: 26px;
+      }
+      #status {
+        padding: 12px 0 12px 14px;
+        border-left: 3px solid var(--green);
+        font-size: 14px;
+      }
+      #status[data-tone="success"] {
+        border-color: #357563;
+        color: #285b4c;
+      }
+      #status[data-tone="warning"] {
+        border-color: #a75d38;
+        color: #814326;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      footer {
+        margin-top: 36px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.8;
+      }
+      :focus-visible {
+        outline: 3px solid #875d8e;
+        outline-offset: 3px;
+      }
+      @media (max-width: 620px) {
+        header {
+          min-height: 64px;
+        }
+        .heading {
+          padding-top: 28px;
+        }
+        h1 {
+          font-size: 26px;
+        }
+        .record {
+          --ticket-padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main" data-student-id="<?= studentId ?>" data-key="<?= key ?>">
+      <header><strong>NTHUSA</strong><span>2026 社團博覽會</span></header>
+      <div class="heading">
+        <p class="eyebrow">BOARDING PASS / STAFF</p>
+        <h1>工作人員<span>核銷</span></h1>
+      </div>
+      <p id="status" role="status" aria-live="polite">請輸入工作人員密碼。</p>
+      <section id="record" class="record" aria-label="核銷紀錄" hidden>
+        <p class="record-title">海盜船兌換紀錄</p>
+        <dl>
+          <div>
+            <dt>學生證學號</dt>
+            <dd id="student"></dd>
+          </div>
+          <div>
+            <dt>核銷時間（台北）</dt>
+            <dd id="redeemed-time"></dd>
+          </div>
+        </dl>
+      </section>
+      <form id="staff">
+        <label for="password">工作人員密碼</label>
+        <input
+          id="password"
+          type="password"
+          autocomplete="off"
+          required
+          autofocus
+        />
+        <p class="muted">掃碼與查詢不會自動核銷，請先核對學生證。</p>
+        <button id="verify" type="submit">登入並查詢</button>
+      </form>
+      <section id="confirmation" hidden>
+        <p class="muted">每學號限兌換一次。</p>
+        <div class="actions">
+          <button id="cancel" class="secondary" type="button">取消</button>
+          <button id="confirm" type="button">確認核銷</button>
+        </div>
+      </section>
+      <footer>國立清華大學學生會 2026 社團博覽會</footer>
+    </main>
+    <script>
+      const main = document.getElementById("main");
+      const studentId = main.dataset.studentId;
+      const key = main.dataset.key;
+      const status = document.getElementById("status");
+      const staff = document.getElementById("staff");
+      const confirmation = document.getElementById("confirmation");
+      const record = document.getElementById("record");
+      const password = document.getElementById("password");
+      const verify = document.getElementById("verify");
+      const confirm = document.getElementById("confirm");
+      let credential = "";
+      let busy = false;
+      function showRecord(result) {
+        document.getElementById("student").textContent = result.studentId;
+        document.getElementById("redeemed-time").textContent =
+          result.redeemedAt ||
+          (result.status === "redeemed" ? "未記錄" : "尚未核銷");
+        record.hidden = false;
+      }
+      function fail(error) {
+        busy = false;
+        credential = "";
+        password.value = "";
+        confirmation.hidden = true;
+        record.hidden = true;
+        staff.hidden = false;
+        verify.disabled = false;
+        confirm.disabled = false;
+        status.dataset.tone = "warning";
+        status.textContent =
+          error.message || "無法連線，請重新登入查詢後再操作。";
+      }
+      function redeemed(result, existing) {
+        busy = false;
+        credential = "";
+        confirmation.hidden = true;
+        staff.hidden = true;
+        showRecord(result);
+        status.dataset.tone = existing ? "warning" : "success";
+        status.textContent = existing
+          ? "已兌換，請勿重複提供兌換。"
+          : "核銷成功，已記入 Google Sheet。";
+      }
+      staff.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (busy || !staff.reportValidity()) return;
+        busy = true;
+        credential = password.value;
+        password.value = "";
+        verify.disabled = true;
+        status.dataset.tone = "";
+        status.textContent = "正在驗證並查詢 Google Sheet…";
+        google.script.run
+          .withSuccessHandler((result) => {
+            busy = false;
+            verify.disabled = false;
+            if (result.status === "redeemed") {
+              redeemed(result, true);
+              return;
+            }
+            staff.hidden = true;
+            confirmation.hidden = false;
+            showRecord(result);
+            status.textContent = "尚未兌換，請核對學生證後確認。";
+            document.getElementById("cancel").focus();
+          })
+          .withFailureHandler(fail)
+          .previewRedemption(studentId, key, credential);
+      });
+      document.getElementById("cancel").addEventListener("click", () => {
+        if (busy) return;
+        credential = "";
+        confirmation.hidden = true;
+        record.hidden = true;
+        staff.hidden = false;
+        status.textContent = "已取消，未送出核銷。";
+        password.focus();
+      });
+      confirm.addEventListener("click", () => {
+        if (busy || !credential) return;
+        busy = true;
+        confirm.disabled = true;
+        status.textContent = "正在寫入 Google Sheet，請勿關閉頁面…";
+        const submittedCredential = credential;
+        credential = "";
+        google.script.run
+          .withSuccessHandler((result) =>
+            redeemed(result, result.alreadyRedeemed),
+          )
+          .withFailureHandler(fail)
+          .redeemTicket(studentId, key, submittedCredential);
+      });
+      if (!/^\d{9}$/.test(studentId) || !key || key.length > 128) {
+        staff.hidden = true;
+        status.textContent = "QR Code 網址不完整，請重新掃碼。";
+      }
+    </script>
+  </body>
+</html>

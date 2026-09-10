@@ -17,6 +17,8 @@
     <script defer src="data/questions.js"></script>
     <script defer src="data/booths.js"></script>
     <script defer src="quiz.js"></script>
+    <script defer src="config.js"></script>
+    <script defer src="qrcode.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -53,12 +55,39 @@
           aria-hidden="true"
         ></div>
         <div class="onboarding-copy" aria-live="polite">
-          <p id="onboarding-step" class="eyebrow">01 / 03</p>
+          <p id="onboarding-step" class="eyebrow">01 / 05</p>
           <h1 id="onboarding-title" tabindex="-1">挑你想答的五題</h1>
           <p id="onboarding-description"></p>
         </div>
+        <div id="student-fields" class="student-fields" hidden>
+          <label for="student-id">學號</label>
+          <input
+            id="student-id"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]{9}"
+            maxlength="9"
+            autocomplete="off"
+            required
+            aria-describedby="student-privacy"
+          />
+          <p id="student-privacy">
+            學號用於兌換資格與防止重複核銷，將明文包含在 QR Code 網址中。
+            工作人員核銷後，學號與核銷時間會記入學生會的 Google Sheet。
+          </p>
+        </div>
+        <a
+          id="onboarding-instagram"
+          class="text-button"
+          href="https://www.instagram.com/nthu_sa/"
+          target="_blank"
+          rel="noopener"
+          hidden
+        >
+          <i data-lucide="instagram" aria-hidden="true"></i>nthu_sa
+        </a>
         <div class="onboarding-dots" aria-hidden="true">
-          <span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
         </div>
         <div class="onboarding-actions">
           <button
@@ -191,7 +220,7 @@
           挑戰成功，準備<span class="title-dot">登船</span>！
         </h1>
         <p class="result-intro">
-          請至學生會攤位，將此頁面交由工作人員點擊核銷後兌換海盜船體驗。
+          海盜船開放情形可能視天候或排隊人數調整，請關注學生會 Instagram。
         </p>
         <article class="pass-ticket glass" aria-label="海盜船兌換證明">
           <p class="ticket-label">海盜船兌換證明 <span>BOARDING PASS</span></p>
@@ -214,13 +243,43 @@
             <span class="ticket-sa" aria-hidden="true">NTHUSA</span>
           </div>
         </article>
-        <div class="proof-actions">
-          <button class="primary-button" type="button" data-open-map>
-            <i data-lucide="map" aria-hidden="true"></i>查看攤位地圖</button
-          ><button id="redeem-button" class="secondary-button" type="button">
-            <i data-lucide="stamp" aria-hidden="true"></i>工作人員核銷
-          </button>
-        </div>
+        <form id="ticket-form" class="ticket-request">
+          <div id="pass-student-fields" class="student-fields" hidden>
+            <label for="pass-student-id">補填學號</label>
+            <input
+              id="pass-student-id"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]{9}"
+              maxlength="9"
+              autocomplete="off"
+            />
+          </div>
+          <div class="proof-actions">
+            <button class="primary-button" type="button" data-open-map>
+              <i data-lucide="map" aria-hidden="true"></i>查看攤位地圖
+            </button>
+            <button id="ticket-button" class="secondary-button" type="submit">
+              <i data-lucide="stamp" aria-hidden="true"></i>工作人員核銷
+            </button>
+          </div>
+          <p id="ticket-status" role="status" aria-live="polite"></p>
+        </form>
+        <div
+          id="ticket-qr"
+          role="img"
+          aria-label="供工作人員掃描核銷的 QR Code"
+          hidden
+        ></div>
+        <a
+          id="ticket-staff-link"
+          class="text-button"
+          target="_blank"
+          rel="noopener noreferrer"
+          hidden
+        >
+          <i data-lucide="external-link" aria-hidden="true"></i>工作人員核銷頁
+        </a>
       </section>
 
       <section
@@ -264,9 +323,6 @@
         <div class="footer-main">
           <div class="footer-identity">
             <p class="footer-name">國立清華大學學生會 2026 社團博覽會</p>
-            <a class="footer-contact" href="mailto:it@nthusa.tw"
-              ><i data-lucide="mail" aria-hidden="true"></i>it@nthusa.tw</a
-            >
           </div>
           <nav class="footer-social" aria-label="學生會社群">
             <h2>追蹤我們</h2>
@@ -392,30 +448,6 @@
           <p id="booth-empty" hidden>沒有符合的社團</p>
         </section>
       </div>
-    </dialog>
-
-    <dialog
-      id="redeem-dialog"
-      class="glass result-dialog"
-      aria-labelledby="redeem-title"
-      aria-describedby="redeem-description"
-    >
-      <h2 id="redeem-title">工作人員確認核銷</h2>
-      <p id="redeem-description">
-        請由工作人員確認兌換資格後操作。核銷會清除本機作答與過關紀錄，且無法復原。
-      </p>
-      <p id="redeem-code" class="mono"></p>
-      <button
-        id="cancel-redeem"
-        class="secondary-button"
-        type="button"
-        autofocus
-      >
-        取消，保留紀錄
-      </button>
-      <button id="confirm-redeem" class="primary-button" type="button">
-        <i data-lucide="stamp" aria-hidden="true"></i>確認核銷並清除紀錄
-      </button>
     </dialog>
 
     <dialog

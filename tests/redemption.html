@@ -36,7 +36,15 @@
       };
       const store = Quiz.createStore(QUESTION_BANK, storage);
       let state = store.load();
-      rejects(() => store.redeem(state.id), "Reject active challenge");
+      rejects(
+        () => store.onboard(3),
+        "Require student ID before boarding instructions",
+      );
+      rejects(() => store.identify("invalid"), "Reject invalid student ID");
+      store.identify("113062123");
+      assert(Quiz.ONBOARDING_COUNT === 5, "Expose five onboarding steps");
+      store.onboard(Quiz.ONBOARDING_COUNT);
+      assert(store.load().studentId === "113062123", "Persist student ID");
       for (let count = 0; count < 5; count++) {
         const question = QUESTION_BANK.find(
           (entry) => entry.id === state.deck[0],
@@ -63,21 +71,20 @@
       );
       rejects(() => store.load(), "Reject legacy twelve-character code");
       records.set(Quiz.STORAGE_KEY, saved);
-      rejects(() => store.redeem("stale-id"), "Reject mismatched challenge ID");
+      assert(
+        store.identify("113062999").studentId === "113062123",
+        "Freeze student ID after passing",
+      );
       blocked = true;
-      rejects(() => store.redeem(state.id), "Report storage removal failure");
+      rejects(() => store.reset(), "Report storage removal failure");
       assert(
         records.get(Quiz.STORAGE_KEY) === saved,
         "Keep record when removal fails",
       );
       blocked = false;
-      store.redeem(state.id);
-      assert(
-        !records.has(Quiz.STORAGE_KEY),
-        "Remove record without creating a challenge",
-      );
+      store.reset();
+      assert(store.load().studentId === "", "Reset clears student ID");
       assert(records.get("unrelated") === "keep", "Preserve unrelated storage");
-      rejects(() => store.redeem(state.id), "Reject duplicate redemption");
       result.textContent = `PASS: ${checks.length} checks\n${checks.join("\n")}`;
       result.dataset.status = "passed";
     } catch (error) {

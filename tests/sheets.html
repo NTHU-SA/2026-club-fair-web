@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Google Sheet redemption tests</title>
+  <script src="../apps-script/Code.gs"></script>
+  <h1>Google Sheet redemption tests</h1>
+  <p>In-memory service doubles. No Google requests or real student data.</p>
+  <pre id="result">Running...</pre>
+  <script>
+    const checks = [];
+    const rows = [REDEMPTION_HEADERS.slice()];
+    const password = "test-only-password-not-for-deployment";
+    const key = "test-public-activity-key";
+    const properties = new Map(
+      Object.entries({
+        LEDGER_ID: "test-sheet",
+        QR_KEY: key,
+        STAFF_PASSWORD: password,
+      }),
+    );
+    let locked = false;
+    let failure = "";
+    let reads = 0;
+    let writes = 0;
+    let format = "";
+    let timeZone = "";
+    function assert(condition, name) {
+      if (!condition) throw new Error(name);
+      checks.push(name);
+    }
+    function rejects(action, name) {
+      let rejected = false;
+      try {
+        action();
+      } catch {
+        rejected = true;
+      }
+      assert(rejected, name);
+    }
+    const sheet = {
+      getLastRow: () => rows.length,
+      getRange(start, column, count, width) {
+        return {
+          getValues: () =>
+            rows
+              .slice(start - 1, start - 1 + count)
+              .map((row) => row.slice(column - 1, column - 1 + width)),
+          getDisplayValues: () =>
+            rows
+              .slice(start - 1, start - 1 + count)
+              .map((row) =>
+                row.slice(column - 1, column - 1 + width).map(String),
+              ),
+          setNumberFormat(value) {
+            format = value;
+            return this;
+          },
+          setValues(values) {
+            if (!locked) throw new Error("Write without lock");
+            if (failure === "before") throw new Error("Write failed");
+            values.forEach((row, offset) => {
+              rows[start - 1 + offset] = row.slice();
+            });
+            writes++;
+            return this;
+          },
+          createTextFinder(value) {
+            return {
+              matchEntireCell(exact) {
+                if (!exact) throw new Error("Partial match");
+                return this;
+              },
+              useRegularExpression(enabled) {
+                if (enabled) throw new Error("Regex match");
+                return this;
+              },
+              findNext() {
+                const index = rows.findIndex(
+                  (row, offset) =>
+                    offset >= start - 1 && String(row[column - 1]) === value,
+                );
+                return index < 0 ? null : { getRow: () => index + 1 };
+              },
+            };
+          },
+        };
+      },
+    };
+    globalThis.PropertiesService = {
+      getScriptProperties: () => ({
+        getProperty: (name) => properties.get(name),
+      }),
+    };
+    globalThis.SpreadsheetApp = {
+      openById() {
+        reads++;
+        return {
+          getSheetByName: (name) => (name === "Redemptions" ? sheet : null),
+        };
+      },
+      flush() {
+        if (!locked) throw new Error("Flush outside lock");
+        if (failure === "after") throw new Error("Response lost after write");
+      },
+    };
+    globalThis.LockService = {
+      getScriptLock: () => ({
+        waitLock() {
+          if (locked) throw new Error("Lock busy");
+          locked = true;
+        },
+        releaseLock() {
+          locked = false;
+        },
+      }),
+    };
+    globalThis.Utilities = {
+      DigestAlgorithm: { SHA_256: "SHA_256" },
+      Charset: { UTF_8: "UTF_8" },
+      computeDigest(algorithm, value) {
+        const bytes = new Uint8Array(32);
+        Array.from(value).forEach((character, index) => {
+          bytes[index % 32] =
+            (bytes[index % 32] * 31 + character.charCodeAt(0)) % 256;
+        });
+        return Array.from(bytes);
+      },
+      formatDate(date, zone) {
+        if (!(date instanceof Date)) throw new Error("Client time used");
+        timeZone = zone;
+        return "2026/09/10 12:34:56";
+      },
+    };
+    try {
+      rejects(
+        () => previewRedemption("110000114", key, "wrong"),
+        "Preview requires password",
+      );
+      rejects(
+        () => redeemTicket("110000114", key, "wrong"),
+        "Direct redemption requires password",
+      );
+      rejects(
+        () => previewRedemption("110000114", "wrong", password),
+        "Preview rejects incorrect activity key",
+      );
+      rejects(
+        () => redeemTicket("110000114", "wrong", password),
+        "Redemption rejects incorrect activity key",
+      );
+      rejects(
+        () => redeemTicket("=IMPORTXML()", key, password),
+        "Reject invalid or formula student ID",
+      );
+      assert(
+        reads === 0 && writes === 0,
+        "Invalid requests never access Sheet",
+      );
+      const preview = previewRedemption("010000114", key, password);
+      assert(
+        preview.status === "available" && writes === 0,
+        "Preview does not redeem",
+      );
+      const first = redeemTicket("010000114", key, password);
+      assert(
+        first.status === "redeemed" && !first.alreadyRedeemed,
+        "First redemption succeeds",
+      );
+      assert(
+        rows[1][0] === "010000114" && format === "@",
+        "Preserve leading zeros as text",
+      );
+      assert(
+        rows[1][1] === "2026/09/10 12:34:56" && timeZone === "Asia/Taipei",
+        "Write server Taipei time",
+      );
+      assert(
+        previewRedemption("010000114", key, password).status === "redeemed",
+        "Existing student displays redeemed",
+      );
+      assert(
+        redeemTicket("010000114", key, password).alreadyRedeemed &&
+          writes === 1,
+        "Repeated confirmation never appends twice",
+      );
+      const second = "110000114";
+      assert(
+        previewRedemption(second, key, password).status === "available",
+        "Similar IDs use exact matching",
+      );
+      redeemTicket(second, key, password);
+      assert(
+        redeemTicket(second, key, password).alreadyRedeemed && writes === 2,
+        "Stale second staff confirmation rechecks Sheet",
+      );
+      failure = "before";
+      rejects(
+        () => redeemTicket("110000115", key, password),
+        "Write failure is not success",
+      );
+      assert(
+        !locked && rows.length === 3,
+        "Write failure releases lock without row",
+      );
+      failure = "after";
+      rejects(
+        () => redeemTicket("110000116", key, password),
+        "Lost write acknowledgement is not success",
+      );
+      failure = "";
+      assert(
+        previewRedemption("110000116", key, password).status === "redeemed",
+        "Requery resolves ambiguous write",
+      );
+      const count = rows.length;
+      assert(
+        redeemTicket("110000116", key, password).alreadyRedeemed &&
+          rows.length === count,
+        "Ambiguous write retry does not duplicate",
+      );
+      locked = true;
+      rejects(
+        () => redeemTicket("110000117", key, password),
+        "Cannot write without acquiring lock",
+      );
+      assert(rows.length === count, "Lock contention preserves Sheet");
+      locked = false;
+      rows.push(["110000118", ""]);
+      assert(
+        previewRedemption("110000118", key, password).status === "redeemed",
+        "Existing row blocks redemption even without timestamp",
+      );
+      properties.set("QR_KEY", password);
+      rejects(() => settings_(), "Public key cannot equal staff password");
+      properties.set("QR_KEY", key);
+      for (const unrestricted of ["1", "a".repeat(300), " space ! "]) {
+        properties.set("STAFF_PASSWORD", unrestricted);
+        assert(
+          previewRedemption("110000119", key, unrestricted).status ===
+            "available",
+          `Accept configured password without format limits (${unrestricted.length} characters)`,
+        );
+        rejects(
+          () => previewRedemption("110000119", key, unrestricted + "wrong"),
+          "Unrestricted password still requires exact match",
+        );
+      }
+      properties.set("STAFF_PASSWORD", "");
+      rejects(() => settings_(), "Password must still be configured");
+      properties.set("STAFF_PASSWORD", password);
+      document.getElementById("result").dataset.status = "passed";
+      document.getElementById("result").textContent =
+        `PASS: ${checks.length} checks\n${checks.join("\n")}`;
+    } catch (error) {
+      document.getElementById("result").dataset.status = "failed";
+      document.getElementById("result").textContent =
+        `FAIL: ${error.message}\n${checks.join("\n")}`;
+      throw error;
+    }
+  </script>
+</html>

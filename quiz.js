@@ -4,6 +4,8 @@
   const STORAGE_KEY = "nthusa-club-fair-2026-v1";
   const QUESTION_COUNT = 5;
   const PASS_SCORE = 4;
+  const ONBOARDING_COUNT = 5;
+  const STUDENT_ID_PATTERN = /^\d{9}$/;
 
   function randomIndex(limit) {
     const range = 0x100000000;
@@ -78,7 +80,10 @@
           Object.keys(state.answers).length === state.questionIds.length &&
           Number.isInteger(state.onboarding) &&
           state.onboarding >= 0 &&
-          state.onboarding <= 3 &&
+          state.onboarding <= ONBOARDING_COUNT &&
+          (state.studentId === undefined ||
+            state.studentId === "" ||
+            STUDENT_ID_PATTERN.test(state.studentId)) &&
           (state.draft === null ||
             (state.questionIds.length < QUESTION_COUNT &&
               questionsById
@@ -158,7 +163,7 @@
       return ids;
     }
 
-    function draw(attempt, onboarding = 0) {
+    function draw(attempt, onboarding = 0, studentId = "") {
       return save({
         version: 2,
         id: identifier(),
@@ -167,6 +172,7 @@
         deck: shuffledIds(),
         draft: null,
         onboarding,
+        studentId,
         answers: {},
         status: "active",
         startedAt: new Date().toISOString(),
@@ -186,9 +192,20 @@
       onboard(step) {
         const state = requireState();
         if (state.status !== "active") return state;
-        if (!Number.isInteger(step) || step < 0 || step > 3)
+        if (!Number.isInteger(step) || step < 0 || step > ONBOARDING_COUNT)
           throw new Error("無效的教學步驟。");
+        if (step >= 3 && !STUDENT_ID_PATTERN.test(state.studentId || ""))
+          throw new Error("請先填寫 9 碼學號。");
         state.onboarding = step;
+        return save(state);
+      },
+      identify(studentId) {
+        const state = requireState();
+        if (state.studentId && state.status !== "active") return state;
+        const normalized = String(studentId).trim();
+        if (!STUDENT_ID_PATTERN.test(normalized))
+          throw new Error("請輸入 9 碼數字學號。");
+        state.studentId = normalized;
         return save(state);
       },
       answer(id, optionId) {
@@ -249,17 +266,11 @@
       retry() {
         const state = requireState();
         if (state.status !== "failed") return state;
-        return draw(state.attempt + 1, 3);
-      },
-      redeem(expectedId) {
-        const state = requireState();
-        if (state.status !== "passed" || state.id !== expectedId)
-          throw new Error("過關紀錄已變更，請重新確認後再核銷。");
-        try {
-          storage.removeItem(STORAGE_KEY);
-        } catch {
-          throw new Error("無法清除本機紀錄，尚未完成核銷。請檢查瀏覽器設定。");
-        }
+        return draw(
+          state.attempt + 1,
+          state.studentId ? ONBOARDING_COUNT : 2,
+          state.studentId || "",
+        );
       },
       reset() {
         try {
@@ -277,5 +288,6 @@
     STORAGE_KEY,
     QUESTION_COUNT,
     PASS_SCORE,
+    ONBOARDING_COUNT,
   });
 })();

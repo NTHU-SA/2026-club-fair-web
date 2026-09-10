@@ -10,8 +10,7 @@
   const retryDialog = element("retry-dialog");
   const mapDialog = element("map-dialog");
   const resetDialog = element("reset-dialog");
-  const redeemDialog = element("redeem-dialog");
-  let redeemId;
+  let ticketAttempt;
 
   function icons() {
     globalThis.lucide?.createIcons({ attrs: { "aria-hidden": "true" } });
@@ -88,7 +87,7 @@
     element("booth-empty").hidden = matches.length > 0;
   }
   function showError(error) {
-    for (const dialog of [retryDialog, mapDialog, resetDialog, redeemDialog])
+    for (const dialog of [retryDialog, mapDialog, resetDialog])
       if (dialog.open) dialog.close();
     element("quiz-view").hidden = true;
     element("onboarding-view").hidden = true;
@@ -295,24 +294,41 @@
       label: "4 / 5",
     },
     {
+      title: "留下你的學號",
+      description: "每個學號限兌換一次，工作人員將核對學生證。",
+      icon: "contact-round",
+      label: "STUDENT ID",
+    },
+    {
       title: "下一站，海盜船",
       description:
-        "過關後，到學生會攤位，將此頁面交由工作人員點擊核銷後搭海盜船。",
+        "過關後領取 QR Code，請至學生會攤位，由工作人員掃碼核銷後搭海盜船。",
       icon: "ship",
       label: "BOARDING PASS",
+    },
+    {
+      title: "關注學生會 IG",
+      description:
+        "海盜船可能視天候或排隊人數調整，最新消息請關注學生會 Instagram！",
+      icon: "instagram",
+      label: "@nthu_sa",
     },
   ];
   function renderOnboarding() {
     const step = onboardingSteps[state.onboarding];
     element("onboarding-title").textContent = step.title;
     element("onboarding-description").textContent = step.description;
-    element("onboarding-step").textContent = `0${state.onboarding + 1} / 03`;
+    element("onboarding-step").textContent =
+      `0${state.onboarding + 1} / 0${onboardingSteps.length}`;
+    element("student-fields").hidden = state.onboarding !== 2;
+    element("student-id").value = state.studentId || "";
+    element("onboarding-instagram").hidden = state.onboarding !== 4;
     const tile = textNode("div", "onboarding-tile glass", "");
     tile.append(icon(step.icon), textNode("span", "", step.label));
     element("onboarding-art").replaceChildren(tile);
     element("onboarding-back").disabled = state.onboarding === 0;
     element("onboarding-next").querySelector("span").textContent =
-      state.onboarding === 2 ? "開始挑題" : "下一步";
+      state.onboarding === onboardingSteps.length - 1 ? "開始挑題" : "下一步";
     document
       .querySelectorAll(".onboarding-dots span")
       .forEach((dot, index) =>
@@ -337,7 +353,7 @@
       element("redeemed-title").textContent = "本機紀錄已清除";
       element("redeemed-description").textContent =
         "此頁面已無有效過關紀錄，請洽工作人員。";
-      for (const dialog of [retryDialog, mapDialog, resetDialog, redeemDialog])
+      for (const dialog of [retryDialog, mapDialog, resetDialog])
         if (dialog.open) dialog.close();
       element("onboarding-view").hidden = true;
       element("quiz-view").hidden = true;
@@ -346,9 +362,16 @@
       return;
     }
     const passed = state.status === "passed";
-    if (redeemDialog.open && (!passed || state.id !== redeemId))
-      redeemDialog.close();
-    const onboarding = state.status === "active" && state.onboarding < 3;
+    if (ticketAttempt && (state.id !== ticketAttempt || !passed)) {
+      element("ticket-qr").replaceChildren();
+      element("ticket-qr").hidden = true;
+      element("ticket-staff-link").hidden = true;
+      element("ticket-staff-link").removeAttribute("href");
+      ticketAttempt = undefined;
+    }
+    const onboarding =
+      state.status === "active" &&
+      state.onboarding < globalThis.Quiz.ONBOARDING_COUNT;
     element("onboarding-view").hidden = !onboarding;
     element("quiz-view").hidden = passed || onboarding;
     element("pass-view").hidden = !passed;
@@ -361,6 +384,21 @@
       element("pass-score").textContent = state.score;
       element("pass-time").textContent = timestamp(state.completedAt);
       element("pass-code").textContent = state.proofCode;
+      element("pass-student-fields").hidden = Boolean(state.studentId);
+      element("pass-student-id").required = !state.studentId;
+      const url = globalThis.CLUB_FAIR_CONFIG?.redemptionUrl || "";
+      const key = globalThis.CLUB_FAIR_CONFIG?.qrKey || "";
+      const configured =
+        /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(
+          url,
+        ) &&
+        typeof key === "string" &&
+        key.length > 0 &&
+        key.length <= 128;
+      element("ticket-button").disabled = !configured;
+      element("ticket-status").textContent = configured
+        ? "請由工作人員掃碼後核銷；兌換結果以系統顯示為準。"
+        : "線上核銷尚未啟用，請洽學生會工作人員。";
       return;
     }
     const reviewing = state.questionIds.length === 5;
@@ -455,9 +493,20 @@
   );
   element("onboarding-next").addEventListener("click", () =>
     safely(() => {
-      state = store.onboard(Math.min(3, state.onboarding + 1));
+      if (state.onboarding === 2) {
+        if (!element("student-id").reportValidity()) return;
+        state = store.identify(element("student-id").value);
+      }
+      if (state.onboarding === 3 && !state.studentId) {
+        state = store.onboard(2);
+        render();
+        return;
+      }
+      state = store.onboard(
+        Math.min(globalThis.Quiz.ONBOARDING_COUNT, state.onboarding + 1),
+      );
       render();
-      if (state.onboarding === 3)
+      if (state.onboarding === globalThis.Quiz.ONBOARDING_COUNT)
         element("main").focus({ preventScroll: true });
     }),
   );
@@ -498,32 +547,44 @@
     resetDialog.showModal(),
   );
   element("cancel-reset").addEventListener("click", () => resetDialog.close());
-  element("redeem-button").addEventListener("click", () =>
-    safely(() => {
+  element("ticket-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    try {
       state = store.load();
+      if (state.status !== "passed" || element("ticket-button").disabled) {
+        event.preventDefault();
+        render();
+        return;
+      }
+      if (!state.studentId) {
+        if (!element("pass-student-id").reportValidity()) {
+          event.preventDefault();
+          return;
+        }
+        state = store.identify(element("pass-student-id").value);
+      }
+      const url = new URL(globalThis.CLUB_FAIR_CONFIG.redemptionUrl);
+      url.searchParams.set("studentId", state.studentId);
+      url.searchParams.set("key", globalThis.CLUB_FAIR_CONFIG.qrKey);
+      const qr = globalThis.qrcode(0, "M");
+      qr.addData(url.href);
+      qr.make();
+      element("ticket-qr").innerHTML = qr.createSvgTag({
+        cellSize: 4,
+        margin: 16,
+        scalable: true,
+      });
+      element("ticket-qr").hidden = false;
+      element("ticket-staff-link").href = url.href;
+      element("ticket-staff-link").hidden = false;
+      ticketAttempt = state.id;
       render();
-      if (state.status !== "passed") return;
-      redeemId = state.id;
-      element("redeem-code").textContent = state.proofCode;
-      redeemDialog.showModal();
-    }),
-  );
-  element("cancel-redeem").addEventListener("click", () =>
-    redeemDialog.close(),
-  );
-  element("confirm-redeem").addEventListener("click", () =>
-    safely(() => {
-      store.redeem(redeemId);
-      state = null;
-      redeemId = undefined;
-      render();
-      element("redeemed-title").textContent = "核銷完成";
-      element("redeemed-description").textContent =
-        "本機作答與過關紀錄已清除，請依工作人員指示登船。";
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }),
-  );
-  for (const dialog of [retryDialog, mapDialog, resetDialog, redeemDialog]) {
+    } catch (error) {
+      event.preventDefault();
+      showError(error);
+    }
+  });
+  for (const dialog of [retryDialog, mapDialog, resetDialog]) {
     dialog.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
